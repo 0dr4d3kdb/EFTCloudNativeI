@@ -1,0 +1,25 @@
+output "region" { value = var.aws_region }
+
+output "kafka1_instance_id" { value = aws_instance.kafka1.id }
+output "kafka2_instance_id" { value = aws_instance.kafka2.id }
+output "swarm_manager_instance_id" { value = aws_instance.swarm_manager.id }
+output "swarm_worker_instance_id" { value = aws_instance.swarm_worker.id }
+
+output "kafka1_private_ip" { value = aws_instance.kafka1.private_ip }
+output "kafka2_private_ip" { value = aws_instance.kafka2.private_ip }
+output "swarm_manager_private_ip" { value = aws_instance.swarm_manager.private_ip }
+output "swarm_worker_private_ip" { value = aws_instance.swarm_worker.private_ip }
+
+output "ssm_start_session_examples" {
+  value = {
+    kafka1  = "aws ssm start-session --target ${aws_instance.kafka1.id} --region ${var.aws_region}"
+    kafka2  = "aws ssm start-session --target ${aws_instance.kafka2.id} --region ${var.aws_region}"
+    manager = "aws ssm start-session --target ${aws_instance.swarm_manager.id} --region ${var.aws_region}"
+    worker  = "aws ssm start-session --target ${aws_instance.swarm_worker.id} --region ${var.aws_region}"
+  }
+}
+
+output "rds_endpoint" {
+  value       = try(aws_db_instance.postgres[0].address, null)
+  description = "Null in lab-cost mode (enable_rds=false)"
+}

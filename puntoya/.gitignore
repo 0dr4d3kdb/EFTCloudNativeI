@@ -1,0 +1,25 @@
+# secrets/env
+.env
+*.env
+!**/.env.example
+
+# terraform
+infra/terraform/.terraform/
+infra/terraform/.terraform.lock.hcl
+infra/terraform/terraform.tfstate
+infra/terraform/terraform.tfstate.backup
+infra/terraform/*.tfplan
+
+# java
+**/target/
+**/.idea/
+**/*.iml
+
+# node
+**/node_modules/
+**/dist/
+frontend/angular-app/.angular/
+
+# os
+.DS_Store
+Thumbs.db

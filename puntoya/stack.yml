@@ -1,0 +1,187 @@
+# Swarm stack (lab-cost mode). App services are constrained to the manager node
+# so images only need to be loaded there; the worker remains in the Swarm for evidence.
+# Deploy: docker stack deploy -c stack.yml puntoya
+version: "3.9"
+
+x-app-deploy: &app-deploy
+  replicas: 1
+  restart_policy: { condition: on-failure }
+  update_config: { order: start-first, parallelism: 1 }
+  placement:
+    constraints: [node.role == manager]
+
+services:
+  postgres-db1:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB1_NAME:-puntoya_usuarios}
+      POSTGRES_USER: ${POSTGRES_USER:-puntoya}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
+    volumes: [db1_data:/var/lib/postgresql/data]
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  postgres-db2:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB2_NAME:-puntoya_catalogo}
+      POSTGRES_USER: ${POSTGRES_USER:-puntoya}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
+    volumes: [db2_data:/var/lib/postgresql/data]
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  postgres-db3:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB3_NAME:-puntoya_ventas}
+      POSTGRES_USER: ${POSTGRES_USER:-puntoya}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
+    volumes: [db3_data:/var/lib/postgresql/data]
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  bff:
+    image: ${PREFIX:-puntoya}-bff:${TAG:-latest}
+    ports:
+      - target: 8080
+        published: 8080
+        protocol: tcp
+        mode: host
+    environment:
+      SPRING_PROFILES_ACTIVE: swarm
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: 60000
+      SERVER_PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-change_this_to_a_long_random_secret_at_least_32_chars}
+      JWT_ISSUER: ${JWT_ISSUER:-puntoya-local}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-puntoya-api}
+      USUARIOS_URL: http://ms-usuarios:8081
+      CATALOGO_URL: http://ms-catalogo:8082
+      VENTAS_URL: http://ms-ventas-operaciones:8083
+      ESTADO_URL: http://ms-estado:8086
+    networks: [frontend-net, backend-net]
+    deploy:
+      <<: *app-deploy
+
+  ms-usuarios:
+    image: ${PREFIX:-puntoya}-ms-usuarios:${TAG:-latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: swarm
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: 60000
+      SERVER_PORT: 8081
+      DB_HOST: postgres-db1
+      DB_PORT: 5432
+      DB_NAME: ${DB1_NAME:-puntoya_usuarios}
+      DB_USER: ${POSTGRES_USER:-puntoya}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
+      JWT_SECRET: ${JWT_SECRET:-change_this_to_a_long_random_secret_at_least_32_chars}
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  ms-catalogo:
+    image: ${PREFIX:-puntoya}-ms-catalogo:${TAG:-latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: swarm
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: 60000
+      SERVER_PORT: 8082
+      DB_HOST: postgres-db2
+      DB_PORT: 5432
+      DB_NAME: ${DB2_NAME:-puntoya_catalogo}
+      DB_USER: ${POSTGRES_USER:-puntoya}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
+      JWT_SECRET: ${JWT_SECRET:-change_this_to_a_long_random_secret_at_least_32_chars}
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  ms-ventas-operaciones:
+    image: ${PREFIX:-puntoya}-ms-ventas-operaciones:${TAG:-latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: swarm
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: 60000
+      SERVER_PORT: 8083
+      DB_HOST: postgres-db3
+      DB_PORT: 5432
+      DB_NAME: ${DB3_NAME:-puntoya_ventas}
+      DB_USER: ${POSTGRES_USER:-puntoya}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-10.0.1.161:9092,10.0.2.5:9093}
+      JWT_SECRET: ${JWT_SECRET:-change_this_to_a_long_random_secret_at_least_32_chars}
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  ms-asignacion:
+    image: ${PREFIX:-puntoya}-ms-asignacion:${TAG:-latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: swarm
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: 60000
+      SERVER_PORT: 8084
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-10.0.1.161:9092,10.0.2.5:9093}
+      DB_HOST: postgres-db3
+      DB_PORT: 5432
+      DB_NAME: ${DB3_NAME:-puntoya_ventas}
+      DB_USER: ${POSTGRES_USER:-puntoya}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  ms-finalizacion:
+    image: ${PREFIX:-puntoya}-ms-finalizacion:${TAG:-latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: swarm
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: 60000
+      SERVER_PORT: 8085
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-10.0.1.161:9092,10.0.2.5:9093}
+      DB_HOST: postgres-db3
+      DB_PORT: 5432
+      DB_NAME: ${DB3_NAME:-puntoya_ventas}
+      DB_USER: ${POSTGRES_USER:-puntoya}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  ms-estado:
+    image: ${PREFIX:-puntoya}-ms-estado:${TAG:-latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: swarm
+      SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT: 60000
+      SERVER_PORT: 8086
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-10.0.1.161:9092,10.0.2.5:9093}
+      DB_HOST: postgres-db3
+      DB_PORT: 5432
+      DB_NAME: ${DB3_NAME:-puntoya_ventas}
+      DB_USER: ${POSTGRES_USER:-puntoya}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  frontend:
+    image: ${PREFIX:-puntoya}-frontend:${TAG:-latest}
+    ports:
+      - target: 80
+        published: 4200
+        protocol: tcp
+        mode: host
+    networks: [frontend-net]
+    deploy:
+      <<: *app-deploy
+
+volumes:
+  db1_data:
+  db2_data:
+  db3_data:
+
+networks:
+  frontend-net:
+    driver: overlay
+  backend-net:
+    driver: overlay
+    attachable: true

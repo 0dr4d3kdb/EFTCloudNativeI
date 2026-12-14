@@ -1,0 +1,25 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: bff
+  profiles:
+    default: local
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:puntoya-dev-secret-change-me-32bytes-minimo-123456}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:28800}
+
+services:
+  usuarios-url: ${USUARIOS_URL:http://localhost:8081}
+  catalogo-url: ${CATALOGO_URL:http://localhost:8082}
+  ventas-url: ${VENTAS_URL:http://localhost:8083}
+  estado-url: ${ESTADO_URL:http://localhost:8086}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

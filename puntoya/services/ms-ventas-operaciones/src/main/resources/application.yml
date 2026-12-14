@@ -1,0 +1,51 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: ms-ventas-operaciones
+  profiles:
+    default: local
+  datasource:
+    url: jdbc:h2:mem:msventas;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:10.0.1.161:9092,10.0.2.5:9093}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:puntoya-dev-secret-change-me-32bytes-minimo-123456}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:28800}
+
+app:
+  kafka:
+    topics:
+      ventas-creadas: ventas.creadas
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: swarm
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:puntoya}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:puntoya}
+    password: ${DB_PASSWORD:puntoya123}
+  sql:
+    init:
+      mode: always
