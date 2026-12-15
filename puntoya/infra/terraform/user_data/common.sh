@@ -1,4 +1,4 @@
-#!/bin/bash
+﻿#!/bin/bash
 set -euxo pipefail
 
 # Amazon Linux 2023 user-data

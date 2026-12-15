@@ -177,10 +177,50 @@ services:
     deploy:
       <<: *app-deploy
 
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+    ports:
+      - target: 9090
+        published: 9090
+        protocol: tcp
+        mode: host
+    volumes:
+      - /opt/puntoya/deploy/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - target: 3000
+        published: 3000
+        protocol: tcp
+        mode: host
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin123}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - /opt/puntoya/deploy/observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - /opt/puntoya/deploy/observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - /opt/puntoya/deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
 volumes:
   db1_data:
   db2_data:
   db3_data:
+  prometheus_data:
+  grafana_data:
 
 networks:
   frontend-net:

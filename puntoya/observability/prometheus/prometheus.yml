@@ -1,0 +1,32 @@
+﻿global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'bff'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['bff:8080']
+  - job_name: 'ms-usuarios'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['ms-usuarios:8081']
+  - job_name: 'ms-catalogo'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['ms-catalogo:8082']
+  - job_name: 'ms-ventas-operaciones'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['ms-ventas-operaciones:8083']
+  - job_name: 'ms-asignacion'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['ms-asignacion:8084']
+  - job_name: 'ms-finalizacion'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['ms-finalizacion:8085']
+  - job_name: 'ms-estado'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['ms-estado:8086']

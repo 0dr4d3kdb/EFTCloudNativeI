@@ -1,4 +1,4 @@
-server:
+﻿server:
   port: ${SERVER_PORT:8084}
 
 spring:
@@ -37,10 +37,13 @@ app:
       ventas-asignadas: ventas.asignadas
 
 management:
+  endpoint:
+    health:
+      show-details: always
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus,metrics
 
 ---
 spring:
@@ -55,3 +58,4 @@ spring:
   sql:
     init:
       mode: always
+

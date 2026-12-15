@@ -91,3 +91,8 @@ variable "db_name" {
   type    = string
   default = "puntoya"
 }
+
+variable "manager_instance_type" {
+  type    = string
+  default = "t3.medium"
+}

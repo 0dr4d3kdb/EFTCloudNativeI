@@ -1,11 +1,11 @@
-project_name = "puntoya"
+﻿project_name = "puntoya"
 env          = "lab"
 aws_region   = "us-east-1"
 
 # Cost mode (requested): public subnets, no NAT/ALB/RDS
 use_public_subnets_only = true
 enable_nat              = false
-enable_alb              = false
+enable_alb              = true
 enable_rds              = false
 
 # AWS Academy lab role already exists
@@ -22,3 +22,4 @@ my_ip_cidr = ""
 db_username = "puntoya"
 db_password = "CHANGE_ME_LAB_PASSWORD"
 db_name     = "puntoya"
+

@@ -23,3 +23,18 @@ output "rds_endpoint" {
   value       = try(aws_db_instance.postgres[0].address, null)
   description = "Null in lab-cost mode (enable_rds=false)"
 }
+
+output "alb_dns_name" {
+  value       = try(aws_lb.main[0].dns_name, null)
+  description = "Public ALB DNS (frontend :80, grafana :3000)"
+}
+
+output "frontend_url" {
+  value       = try("http://${aws_lb.main[0].dns_name}", null)
+  description = "Frontend via ALB"
+}
+
+output "grafana_url" {
+  value       = try("http://${aws_lb.main[0].dns_name}:3000", null)
+  description = "Grafana via ALB"
+}

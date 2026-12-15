@@ -1,4 +1,4 @@
-server:
+﻿server:
   port: ${SERVER_PORT:8086}
 
 spring:
@@ -39,10 +39,13 @@ app:
       ventas-canceladas: ventas.canceladas
 
 management:
+  endpoint:
+    health:
+      show-details: always
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus,metrics
 
 ---
 spring:
@@ -57,3 +60,4 @@ spring:
   sql:
     init:
       mode: always
+

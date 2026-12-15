@@ -1,4 +1,4 @@
-﻿# PuntoYa (EFT DSY1107) — entrega reproducible
+# PuntoYa (EFT DSY1107) — entrega reproducible
 
 Sistema de ventas con arquitectura de microservicios, Kafka y despliegue en Docker Swarm (AWS EC2).  
 Estado: demo funcional E2E verificada (modo lab/costo).
@@ -100,7 +100,7 @@ Topics: `ventas.creadas`, `ventas.asignadas`, `ventas.finalizadas`, `ventas.canc
 - Autenticación JWT propio (sin Entra ID / PKCE / API Gateway authorizer).
 - Sin ALB; BFF expuesto por puerto del manager. Red en subred pública + SG (sin aislamiento privado completo).
 - Kafka operando con 1 broker activo (`kafka2`) por incidencia de conectividad; `min.insync.replicas=1` en lab.
-- Observabilidad/tests automatizados limitados (ver matriz).
+- Observabilidad: Prometheus + Grafana (Spring Actuator /actuator/prometheus, 6/7 targets UP). Loki/Alloy pendiente (alternativa equivalente). Tests mu00ednimos JUnit (5).
 
 ## Evidencia de evaluación
 Ver `puntoya/docs/matriz-pruebas.md` y `puntoya/docs/evidencia/` (auth válida/inválida, flujo compra, lag/ISR, escala/recuperación, capturas de red/SSM).

@@ -1,4 +1,4 @@
-server:
+﻿server:
   port: ${SERVER_PORT:8082}
 
 spring:
@@ -21,10 +21,13 @@ security:
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:28800}
 
 management:
+  endpoint:
+    health:
+      show-details: always
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus,metrics
 
 ---
 spring:
@@ -39,3 +42,4 @@ spring:
   sql:
     init:
       mode: always
+

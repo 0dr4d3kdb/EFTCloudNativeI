@@ -55,7 +55,7 @@ resource "aws_instance" "kafka2" {
 
 resource "aws_instance" "swarm_manager" {
   ami                         = data.aws_ami.al2023.id
-  instance_type               = var.instance_type_swarm
+  instance_type               = var.manager_instance_type
   subnet_id                   = aws_subnet.public[0].id
   vpc_security_group_ids      = [aws_security_group.swarm.id]
   associate_public_ip_address = true
