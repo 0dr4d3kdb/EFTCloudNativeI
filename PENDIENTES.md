@@ -1,47 +1,40 @@
 ﻿# Pendientes EFT PuntoYa (DSY1107) — indicador interno
 
 > Documento interno de seguimiento (no fuente de verdad).  
-> Repo: https://github.com/0dr4d3kdb/EFTCloudNativeI.git
+> Repo: https://github.com/0dr4d3kdb/EFTCloudNativeI.git  
+> Actualizado: 2026-12-15
 
-## Estado actual (2026-12-15)
-- Infra AWS (us-east-1, cuenta 471112734651) **encendida**: 4 EC2 running (kafka-1 `10.0.1.161`, kafka-2 `10.0.2.5`, swarm-manager `10.0.1.157`, swarm-worker `10.0.2.119`), SSM Online.
-- Swarm OK (manager+worker). Stack `puntoya` **11/11 servicios 1/1**.
-- BFF/health/login OK. Frontend `:4200` OK.
-- Fix aplicado y desplegado: `POST /api/ventas` ya responde 201 (se corrigió `VentaRepository.insertVenta` para Postgres: `new String[]{"id"}` en vez de `RETURN_GENERATED_KEYS`).
-- Fix aplicado: `ms-estado` con `JWT_SECRET` en stack (antes 401 por secret por defecto); `/api/estado` responde 200.
-- Kafka brokers levantados (zookeeper+kafka1+kafka2 en ejecución). Topics RF=2/ISR OK.
+## Tareas a realizar ahora (Entregables)
 
-## Prioridades actuales (orden)
-1. **[BLOQUEANTE] Destrabar publicación Kafka / flujo E2E**
-   - Síntoma: ventas se crean y quedan en `outbox` `PENDIENTE`; no se publican a Kafka, por eso `/api/estado` sale vacío.
-   - Causa: desde contenedores Swarm en el manager no hay conectividad TCP a `10.0.1.161:9092` (kafka1, misma subnet) pero sí a `10.0.2.5:9093` (kafka2). Producer falla por timeout/metadata.
-   - Acción: aplicar fix de red/config (opción rápida lab: usar 1 broker alcanzable o ajustar advertised.listeners/proxy/ruta) y reiniciar `ms-ventas-operaciones` para vaciar outbox.
+### 1) Saneo y base del repo (sin secretos reales)
+- [ ] Revisar/eliminar secretos reales en repo; dejar solo placeholders (`.env.example`, notas "lab only").
+- [ ] Verificar con búsqueda (`git grep`) que no queden claves/tokens/credenciales reales.
 
-2. **Validar flujo E2E completo**
-   - `POST /api/ventas` -> outbox PUBLICADO -> `ventas.creadas` -> asignación/finalización -> `ms-estado` proyecta -> `GET /api/estado` muestra la venta.
+### 2) Documentación técnica
+- [ ] Actualizar `puntoya/README.md` (reproducible: prereqs, build, deploy local/Swarm, smoke tests, troubleshooting, gaps conocidos).
+- [ ] Crear diagrama de arquitectura actualizado (`puntoya/docs/arquitectura.md`, Mermaid) con flujo real y desviaciones.
+- [ ] Crear ADR breve (`puntoya/docs/adr-001-separacion-ms-validador-negocio.md`) justificando separación `ms-ventas-operaciones` (validador/ingesta+outbox) vs `ms-asignacion`/`ms-finalizacion` (negocio).
 
-3. **Punto 6 rúbrica >= 60% (evidencia mínima)**
-   - Caso inválido -> `ventas.dlq` (evidencia).
-   - Reenvío mismo `eventId` -> sin duplicado (idempotencia).
-   - Nota de reintento/outbox.
+### 3) Contrato de eventos y estados
+- [ ] Crear `puntoya/docs/contrato-eventos.md`: versionado, `eventId/eventType/occurredAt/sourceEventId`, esquemas y ejemplos por topic (`ventas.creadas/asignadas/finalizadas/canceladas/dlq`).
+- [ ] Documentar estados reales y tabla de transición equivalente `PENDING -> PROCESSED/REJECTED` (mapeo a CREADA/ASIGNADA/FINALIZADA + outbox PENDIENTE/PUBLICADO + DLQ), con reglas de idempotencia.
 
-4. **Evidencia broker/ISR**
-   - Caída de un broker + recuperación + evidencia ISR/consumo (puede combinarse con prioridad 1/2).
+### 4) Pruebas automatizadas mínimas + evidencia
+- [ ] Agregar tests (JUnit/Mockito): regla de asignación, idempotencia (mismo `eventId`), DLQ/error de procesamiento, persistencia/outbox, y 1 caso temporal.
+- [ ] Ejecutar `mvn -B test` en `puntoya/services` y guardar evidencia en `puntoya/docs/evidencia/`.
 
-5. **Docs/evidencias**
-   - Actualizar `puntoya/docs/matriz-pruebas.md` con evidencia real (IDs/timestamps/capturas).
-   - Declarar gaps aceptados: sin Entra ID (JWT propio), sin API Gateway gestionado, modo costo (subred pública + SG + SSM), observabilidad limitada.
+### 5) Evidencia runtime (AWS)
+- [ ] Auth válida/inválida (JWT propio) contra BFF (`/api/auth/login`, acceso con token inválido/rol incorrecto).
+- [ ] Flujo de compra E2E: `POST /api/ventas` -> outbox publicado -> topics -> `GET /api/estado` (FINALIZADA).
+- [ ] Evidencia de lista filtrada / criterio de estado mostrado.
+- [ ] Kafka: lag consumer groups (ms-asignacion/finalizacion/estado) e ISR/topics describe.
+- [ ] Swarm: `node ls`, `service ls/ps`, escala y recuperación (evidencia).
+- [ ] Capturas/salidas AWS: route tables, SG, subnets/AZ, SSM, DNS.
 
-6. **Próxima iteración (no ahora)**
-   - **ALB** (prioridad) + subredes privadas, DB aislada, route tables/DNS (punto 2).
-   - 3er worker auto-join (punto 7).
-   - Hardening JWT/roles, CRUD completo, tests.
+### 6) Cierre
+- [ ] Actualizar `puntoya/docs/matriz-pruebas.md` con PASS/FAIL/PARCIAL + referencia a evidencias.
+- [ ] Checklist final: repo sin secretos reales, build/test ok, demo E2E reproducible.
 
-7. **Costos / cierre**
-   - Al terminar: detener las 4 EC2 (corta cómputo). Recordar que EBS/S3 siguen generando costo menor.
-   - Cierre definitivo: `terraform destroy -var-file=lab.tfvars` y eliminar bucket `s3://puntoya-artifacts-471112734651`.
-
-## Notas operativas
-- Despliegue manager: `cd /opt/puntoya/deploy` + `docker stack deploy -c stack.yml puntoya` (ver README).
-- SSM del manager se atascó varias veces (`Pending/Delayed`); recuperar con stop/start de la instancia y usar comandos SSM cortos.
+## Notas
 - No commitear/pushear salvo pedido explícito del usuario.
+- Gaps conocidos (aceptados por ahora): sin Entra/PKCE/API GW (JWT propio), 1 broker Kafka activo (kafka1 detenido), sin ALB/subredes privadas/DB aislada, SSM manager intermitente.
