@@ -111,6 +111,11 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeLabOnly123!}
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-10.0.1.161:9092,10.0.2.5:9093}
       JWT_SECRET: ${JWT_SECRET:-change_this_to_a_long_random_secret_at_least_32_chars}
+      # Productor automatico: crea una venta cada VENTAS_GENERATOR_INTERVAL_MS (apagar con false)
+      VENTAS_GENERATOR_ENABLED: ${VENTAS_GENERATOR_ENABLED:-true}
+      VENTAS_GENERATOR_INTERVAL_MS: ${VENTAS_GENERATOR_INTERVAL_MS:-10000}
+      VENTAS_GENERATOR_CANCEL_RATIO: ${VENTAS_GENERATOR_CANCEL_RATIO:-0.2}
+      VENTAS_GENERATOR_POISON_RATIO: ${VENTAS_GENERATOR_POISON_RATIO:-0.1}
     networks: [backend-net]
     deploy:
       <<: *app-deploy
@@ -226,6 +231,21 @@ services:
         published: 9308
         protocol: tcp
         mode: host
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    ports:
+      - target: 8080
+        published: 8081
+        protocol: tcp
+        mode: host
+    environment:
+      KAFKA_CLUSTERS_0_NAME: puntoya-aws
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: 10.0.1.161:9092,10.0.2.5:9093
+      KAFKA_CLUSTERS_0_ZOOKEEPER: 10.0.1.161:2181
     networks: [backend-net]
     deploy:
       <<: *app-deploy

@@ -29,6 +29,15 @@ app:
   kafka:
     topics:
       ventas-creadas: ventas.creadas
+  # Productor automatico de ventas (VentaGenerator). Apagado por defecto en local;
+  # stack.yml lo enciende en AWS. Cada venta generada recorre el flujo Kafka completo.
+  generator:
+    enabled: ${VENTAS_GENERATOR_ENABLED:false}
+    interval-ms: ${VENTAS_GENERATOR_INTERVAL_MS:10000}
+    initial-delay-ms: ${VENTAS_GENERATOR_INITIAL_DELAY_MS:30000}
+    cancel-ratio: ${VENTAS_GENERATOR_CANCEL_RATIO:0.2}
+    # Proporcion de mensajes defectuosos (sin eventId / JSON invalido) que terminan en ventas.dlq
+    poison-ratio: ${VENTAS_GENERATOR_POISON_RATIO:0.1}
 
 management:
   endpoint:
