@@ -1,23 +1,31 @@
-﻿# Evidencia auth válida/inválida (BFF JWT propio) — 2026-12-15
+﻿# Evidencia auth válida/inválida (BFF JWT propio) — 2026-12-15 (captura en vivo)
 
-## Token inválido (capturado en sesión operativa)
+## Token inválido
 Request:
-  GET http://<BFF>:8080/api/estado
+  GET http://localhost:8080/api/estado
   Authorization: Bearer invalid.token.here
 
-Resultado observado: HTTP 401 Unauthorized (token inválido rechazado por Resource Server/JWT decoder).
+Response:
+  HTTP:401
+  {"error":"unauthorized","message":"Token inválido o expirado"}
 
-## Credenciales inválidas (esperado / comportamiento configurado)
+## Credenciales inválidas
 Request:
-  POST http://<BFF>:8080/api/auth/login
+  POST http://localhost:8080/api/auth/login
   {"username":"ventas","password":"MAL","role":"VENTAS"}
 
-Resultado esperado: HTTP 401 (credenciales inválidas). Validación en BFF AuthService (BCrypt/password check).
+Response:
+  HTTP:401
+  {"timestamp":"2026-12-15T05:59:05.890+00:00","status":401,"error":"Unauthorized","path":"/api/auth/login"}
 
 ## Token válido (control)
 Request:
-  POST /api/auth/login {"username":"ventas","password":"ventas123","role":"VENTAS"}
-Resultado: HTTP 200 + token JWT (rol VENTAS). Con ese token, GET /api/estado -> HTTP 200 (ver swarm-auth-e2e.txt).
+  POST http://localhost:8080/api/auth/login
+  {"username":"ventas","password":"ventas123","role":"VENTAS"}
 
-## Nota
-Intento de recaptura en vivo vía SSM (2026-12-15) falló por inestabilidad de SSM RunCommand en manager (comandos Pending/Failed). La evidencia de 401 inválido fue observada durante la corrección de JWT_SECRET y validación de /api/estado.
+Response:
+  HTTP:200
+  BODY_HAS_TOKEN: True role=VENTAS
+
+## Fuente
+Capturado en vivo vía AWS SSM (SendCommand) sobre manager `i-05fc8243dd7c33a0c` (t3.medium), 2026-12-15.

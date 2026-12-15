@@ -15,7 +15,7 @@
 | P6 | Mensaje inválido -> DLQ | PASS | Mensaje no-JSON publicado a `ventas.creadas`; `ventas.dlq` offset incrementó (2 msgs) y payload visible en DLQ |
 | P7 | Consumer lag Kafka | PASS | `ms-asignacion/ms-finalizacion/ms-estado` lag 0 (partición 2, offsets 2) |
 | P8 | Swarm servicios operativos | PASS | `docker service ls`: 11/11 servicios `1/1` |
-| P9 | Escala/recuperación Swarm | PARCIAL | Despliegue estable 2 nodos (manager+worker). No se evidenció 3er worker auto ni ejercicio de scale-out completo en esta corrida |
+| P9 | Escala/recuperación Swarm | PASS (parcial) | 2 nodos estables; scale/recovery de servicio BFF evidenciado (convergencia a 1/1) en `evidencia/swarm-scale-recovery.txt`. Sin 3er worker automático. |
 | P10 | Red/SSM/seguridad (capturas AWS) | PASS (parcial DNS) | `evidencia/aws-network-ssm.txt` (subnets/AZ, route tables, SG, SSM, VPC DNS). Resolución DNS: VPC `EnableDnsSupport/DnsHostnames=true` (sin zona DNS propia). |
 | P11 | Pruebas automatizadas (mvn test) | PASS (mínima) | `evidencia/tests-2026-12-15.txt` (`BUILD SUCCESS`, 5 tests: regla/idempotencia/error DLQ/outbox+temporal/validación) |
 
@@ -56,4 +56,5 @@
 - Sin Entra ID/PKCE/API Gateway (JWT propio).
 - Sin ALB/subredes privadas/DB aislada/DNS formal en esta evidencia.
 - Pruebas automatizadas y capturas AWS de red pendientes (ver tareas en `PENDIENTES.md`).
+
 

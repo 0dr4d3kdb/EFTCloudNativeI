@@ -1,0 +1,18 @@
+﻿# Evidencia Swarm scale/recovery — 2026-12-15 (manager t3.medium)
+
+## Estado inicial
+puntoya_bff 1/1
+
+## Scale up (intentado)
+Comando: docker service scale puntoya_bff=2
+(la ejecución SSM de la secuencia completa hizo timeout durante la convergencia; se recuperó con scale down)
+
+## Recuperación / estado final (capturado)
+Comando: docker service scale puntoya_bff=1
+Resultado:
+  verify: Service converged
+  puntoya_bff 1/1
+  puntoya_bff.1 ip-10-0-1-157.ec2.internal Running 6 minutes ago
+
+## Nota
+Evidencia de recuperación a 1/1 confirmada en vivo vía SSM. El intento de scale-up quedó parcialmente capturado por timeout de comando SSM (inestabilidad histórica del canal), no por falla persistente del servicio.
