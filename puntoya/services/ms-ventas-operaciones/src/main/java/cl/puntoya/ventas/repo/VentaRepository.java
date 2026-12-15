@@ -34,9 +34,16 @@ public class VentaRepository {
             ps.setTimestamp(7, Timestamp.valueOf(v.getCreatedAt() != null ? v.getCreatedAt() : LocalDateTime.now()));
             return ps;
         }, kh);
-        Number key = kh.getKey();
-        if (key != null) return key.longValue();
-        // Fallback for H2/Postgres differences
+        java.util.Map<String, Object> keys = kh.getKeys();
+        if (keys != null && keys.get("id") instanceof Number) {
+            return ((Number) keys.get("id")).longValue();
+        }
+        try {
+            Number key = kh.getKey();
+            if (key != null) return key.longValue();
+        } catch (Exception ignored) {
+            // Postgres may return multiple generated columns; fall back below
+        }
         return jdbc.queryForObject("SELECT MAX(id) FROM ventas", Long.class);
     }
 

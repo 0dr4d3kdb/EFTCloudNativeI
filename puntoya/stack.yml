@@ -215,6 +215,21 @@ services:
     networks: [backend-net]
     deploy:
       <<: *app-deploy
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:latest
+    command:
+      - '--kafka.server=10.0.1.161:9092'
+      - '--kafka.server=10.0.2.5:9093'
+      - '--web.listen-address=:9308'
+    ports:
+      - target: 9308
+        published: 9308
+        protocol: tcp
+        mode: host
+    networks: [backend-net]
+    deploy:
+      <<: *app-deploy
+
 volumes:
   db1_data:
   db2_data:
