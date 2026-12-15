@@ -11,7 +11,7 @@ public class FinalizacionRepository {
 
     public boolean tryMarkProcessed(String eventId) {
         try {
-            jdbc.update("INSERT INTO processed_events(event_id) VALUES (?)", eventId);
+            jdbc.update("INSERT INTO processed_events_finalizacion(event_id) VALUES (?)", eventId);
             return true;
         } catch (DuplicateKeyException e) {
             return false;

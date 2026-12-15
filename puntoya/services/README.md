@@ -153,7 +153,7 @@ Tópicos:
 3. Marca la fila como `PUBLICADO` (con `published_at`).
 
 ### Idempotencia
-- `ms-asignacion`, `ms-finalizacion`, `ms-estado` mantienen tabla `processed_events(event_id PK)`.
+- `ms-asignacion`, `ms-finalizacion`, `ms-estado` mantienen cada uno su propia tabla `processed_events_asignacion` / `processed_events_finalizacion` / `processed_events_estado` (event_id PK). Comparten la BD `puntoya_ventas`, por lo que una tabla comun provocaba que un servicio descartara como duplicado un evento ya registrado por otro.
 - Si el `eventId` ya fue procesado, el mensaje se ignora.
 
 ### DLQ

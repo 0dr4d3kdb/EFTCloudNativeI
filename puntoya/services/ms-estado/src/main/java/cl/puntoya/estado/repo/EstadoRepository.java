@@ -16,7 +16,7 @@ public class EstadoRepository {
 
     public boolean tryMarkProcessed(String eventId) {
         try {
-            jdbc.update("INSERT INTO processed_events(event_id) VALUES (?)", eventId);
+            jdbc.update("INSERT INTO processed_events_estado(event_id) VALUES (?)", eventId);
             return true;
         } catch (DuplicateKeyException e) {
             return false;

@@ -1,4 +1,4 @@
-﻿# ADR-001 — Separación entre MS validador/ingesta y MS de negocio
+# ADR-001 — Separación entre MS validador/ingesta y MS de negocio
 
 - **Estado:** Aceptado (EFT DSY1107 - PuntoYa)
 - **Fecha:** 2026-12-15
@@ -17,7 +17,7 @@ Separar en tres roles (equivalencia al “validador vs negocio”):
 2. **MS de negocio (procesamiento por etapas): `ms-asignacion` y `ms-finalizacion`**
    - `ms-asignacion`: consume `ventas.creadas`, aplica regla de negocio (asignación de área BODEGA/TIENDA), persiste asignación y publica `VENTA_ASIGNADA` en `ventas.asignadas`.
    - `ms-finalizacion`: consume `ventas.asignadas`, aplica finalización, persiste resultado y publica `VENTA_FINALIZADA` en `ventas.finalizadas`.
-   - Cada consumidor es idempotente (control por `eventId` / `processed_events` / `tryMarkProcessed`).
+   - Cada consumidor es idempotente (control por `eventId` / `processed_events_<servicio>` / `tryMarkProcessed`; una tabla por consumidor).
 
 3. **Proyector de lectura (CQRS ligero): `ms-estado`** (complemento)
    - Consume eventos (`ventas.creadas/asignadas/finalizadas/canceladas`) y mantiene `venta_estado` para consulta; el BFF expone `/api/estado`.

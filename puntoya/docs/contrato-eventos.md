@@ -1,9 +1,9 @@
-﻿# Contrato de eventos — PuntoYa (v1)
+# Contrato de eventos — PuntoYa (v1)
 
 ## Convenciones
 - **Formato:** JSON (UTF-8).
 - **Versionado:** `eventVersion` recomendado = `1` (si se omite, se asume v1). Cambios backward-compatible: solo agregar campos opcionales. Cambios incompatibles: subir versión.
-- **Identidad/idempotencia:** `eventId` (UUID) único por evento. Consumidores deben procesar una sola vez por `eventId` (`processed_events` / `tryMarkProcessed`).
+- **Identidad/idempotencia:** `eventId` (UUID) único por evento. Consumidores deben procesar una sola vez por `eventId` (`processed_events_<servicio>` / `tryMarkProcessed`; una tabla por consumidor).
 - **Trazabilidad:** `sourceEventId` = `eventId` del evento que originó la acción.
 - **Clave de partición Kafka:** `ventaId` (string). Mantiene orden por venta dentro de una partición.
 - **Timestamp:** `occurredAt` (ISO-8601) recomendado; si falta, se usa hora de procesamiento (limitación actual).
