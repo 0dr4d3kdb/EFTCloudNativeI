@@ -20,6 +20,7 @@ resource "aws_instance" "kafka1" {
   instance_type               = var.instance_type_kafka
   subnet_id                   = aws_subnet.public[0].id
   vpc_security_group_ids      = [aws_security_group.kafka.id]
+  private_ip                  = var.kafka1_private_ip
   associate_public_ip_address = true
   iam_instance_profile        = var.use_existing_instance_profile ? var.instance_profile_name : null
   key_name                    = var.key_name != "" ? var.key_name : null
@@ -27,7 +28,7 @@ resource "aws_instance" "kafka1" {
 
   root_block_device {
     volume_size           = 20
-    volume_type           = "gp3"
+    volume_type           = var.root_volume_type
     delete_on_termination = true
   }
 
@@ -39,6 +40,7 @@ resource "aws_instance" "kafka2" {
   instance_type               = var.instance_type_kafka
   subnet_id                   = aws_subnet.public[1].id
   vpc_security_group_ids      = [aws_security_group.kafka.id]
+  private_ip                  = var.kafka2_private_ip
   associate_public_ip_address = true
   iam_instance_profile        = var.use_existing_instance_profile ? var.instance_profile_name : null
   key_name                    = var.key_name != "" ? var.key_name : null
@@ -46,7 +48,7 @@ resource "aws_instance" "kafka2" {
 
   root_block_device {
     volume_size           = 20
-    volume_type           = "gp3"
+    volume_type           = var.root_volume_type
     delete_on_termination = true
   }
 
@@ -58,6 +60,7 @@ resource "aws_instance" "swarm_manager" {
   instance_type               = var.manager_instance_type
   subnet_id                   = aws_subnet.public[0].id
   vpc_security_group_ids      = [aws_security_group.swarm.id]
+  private_ip                  = var.manager_private_ip
   associate_public_ip_address = true
   iam_instance_profile        = var.use_existing_instance_profile ? var.instance_profile_name : null
   key_name                    = var.key_name != "" ? var.key_name : null
@@ -65,7 +68,7 @@ resource "aws_instance" "swarm_manager" {
 
   root_block_device {
     volume_size           = 25
-    volume_type           = "gp3"
+    volume_type           = var.root_volume_type
     delete_on_termination = true
   }
 
@@ -77,6 +80,7 @@ resource "aws_instance" "swarm_worker" {
   instance_type               = var.instance_type_swarm
   subnet_id                   = aws_subnet.public[1].id
   vpc_security_group_ids      = [aws_security_group.swarm.id]
+  private_ip                  = var.worker_private_ip
   associate_public_ip_address = true
   iam_instance_profile        = var.use_existing_instance_profile ? var.instance_profile_name : null
   key_name                    = var.key_name != "" ? var.key_name : null
@@ -84,7 +88,7 @@ resource "aws_instance" "swarm_worker" {
 
   root_block_device {
     volume_size           = 25
-    volume_type           = "gp3"
+    volume_type           = var.root_volume_type
     delete_on_termination = true
   }
 

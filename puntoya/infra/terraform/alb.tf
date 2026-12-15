@@ -20,6 +20,14 @@ resource "aws_security_group" "alb" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  ingress {
+    description = "Kafka UI"
+    from_port   = 8081
+    to_port     = 8081
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -30,27 +38,8 @@ resource "aws_security_group" "alb" {
   tags = { Name = "${var.project_name}-alb-sg" }
 }
 
-resource "aws_security_group_rule" "swarm_from_alb_frontend" {
-  count                    = var.enable_alb ? 1 : 0
-  type                     = "ingress"
-  description              = "Frontend from ALB"
-  from_port                = 4200
-  to_port                  = 4200
-  protocol                 = "tcp"
-  security_group_id        = aws_security_group.swarm.id
-  source_security_group_id = aws_security_group.alb[0].id
-}
-
-resource "aws_security_group_rule" "swarm_from_alb_grafana" {
-  count                    = var.enable_alb ? 1 : 0
-  type                     = "ingress"
-  description              = "Grafana from ALB"
-  from_port                = 3000
-  to_port                  = 3000
-  protocol                 = "tcp"
-  security_group_id        = aws_security_group.swarm.id
-  source_security_group_id = aws_security_group.alb[0].id
-}
+# Las reglas ALB -> swarm (4200/3000) estan inline en security.tf (aws_security_group.swarm)
+# para evitar el conflicto inline vs aws_security_group_rule que las borraba en cada apply.
 
 resource "aws_lb" "main" {
   count              = var.enable_alb ? 1 : 0
@@ -131,5 +120,41 @@ resource "aws_lb_listener" "grafana" {
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.grafana[0].arn
+  }
+}
+
+resource "aws_lb_target_group" "kafka_ui" {
+  count    = var.enable_alb ? 1 : 0
+  name     = "${var.project_name}-kui-tg"
+  port     = 8081
+  protocol = "HTTP"
+  vpc_id   = aws_vpc.main.id
+  health_check {
+    path                = "/"
+    protocol            = "HTTP"
+    matcher             = "200-399"
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+    interval            = 15
+    timeout             = 5
+  }
+  tags = { Name = "${var.project_name}-kui-tg" }
+}
+
+resource "aws_lb_target_group_attachment" "kafka_ui_mgr" {
+  count            = var.enable_alb ? 1 : 0
+  target_group_arn = aws_lb_target_group.kafka_ui[0].arn
+  target_id        = aws_instance.swarm_manager.id
+  port             = 8081
+}
+
+resource "aws_lb_listener" "kafka_ui" {
+  count             = var.enable_alb ? 1 : 0
+  load_balancer_arn = aws_lb.main[0].arn
+  port              = 8081
+  protocol          = "HTTP"
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.kafka_ui[0].arn
   }
 }

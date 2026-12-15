@@ -36,6 +36,18 @@ resource "aws_security_group" "swarm" {
     self        = true
   }
 
+  # Frontend (4200) y Grafana (3000) solo desde el SG del ALB
+  dynamic "ingress" {
+    for_each = var.enable_alb ? [{ port = 4200, desc = "Frontend from ALB" }, { port = 3000, desc = "Grafana from ALB" }, { port = 8081, desc = "Kafka UI from ALB" }] : []
+    content {
+      description     = ingress.value.desc
+      from_port       = ingress.value.port
+      to_port         = ingress.value.port
+      protocol        = "tcp"
+      security_groups = [aws_security_group.alb[0].id]
+    }
+  }
+
   # App ports - by default NOT open to internet; use SSM port forwarding.
   dynamic "ingress" {
     for_each = var.my_ip_cidr == "" ? [] : [var.my_ip_cidr]

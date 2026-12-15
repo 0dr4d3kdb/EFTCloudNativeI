@@ -38,3 +38,8 @@ output "grafana_url" {
   value       = try("http://${aws_lb.main[0].dns_name}:3000", null)
   description = "Grafana via ALB"
 }
+
+output "kafka_ui_url" {
+  value       = try("http://${aws_lb.main[0].dns_name}:8081", null)
+  description = "Kafka UI via ALB"
+}

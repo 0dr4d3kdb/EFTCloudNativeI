@@ -96,3 +96,30 @@ variable "manager_instance_type" {
   type    = string
   default = "t3.medium"
 }
+
+# IPs privadas fijas: kafka-aws/*.yml, stack.yml y prometheus usan estas direcciones
+variable "kafka1_private_ip" {
+  type    = string
+  default = "10.0.1.161"
+}
+
+variable "kafka2_private_ip" {
+  type    = string
+  default = "10.0.2.5"
+}
+
+variable "manager_private_ip" {
+  type    = string
+  default = "10.0.1.242"
+}
+
+variable "worker_private_ip" {
+  type    = string
+  default = "10.0.2.119"
+}
+
+# La politica del lab AWS Academy (voclabs) deniega volumenes gp3; solo permite gp2
+variable "root_volume_type" {
+  type    = string
+  default = "gp2"
+}
