@@ -1,0 +1,52 @@
+﻿===TOPICS===
+	Topic: __consumer_offsets	Partition: 20	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 21	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 22	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 23	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 24	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 25	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 26	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 27	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 28	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 29	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 30	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 31	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 32	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 33	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 34	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 35	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 36	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 37	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 38	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 39	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 40	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 41	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 42	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 43	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 44	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 45	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 46	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 47	Leader: 2	Replicas: 2,1	Isr: 2
+	Topic: __consumer_offsets	Partition: 48	Leader: 2	Replicas: 1,2	Isr: 2
+	Topic: __consumer_offsets	Partition: 49	Leader: 2	Replicas: 2,1	Isr: 2
+===LAG_ASIGNACION===
+
+Consumer group 'ms-asignacion' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+ms-asignacion   ventas.creadas  2          3               3               0               -               -               -
+===LAG_FINALIZACION===
+
+Consumer group 'ms-finalizacion' has no active members.
+
+GROUP           TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+ms-finalizacion ventas.asignadas 2          2               2               0               -               -               -
+===LAG_ESTADO===
+
+Consumer group 'ms-estado' has no active members.
+
+GROUP           TOPIC              PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+ms-estado       ventas.asignadas   2          2               2               0               -               -               -
+ms-estado       ventas.creadas     2          3               3               0               -               -               -
+ms-estado       ventas.finalizadas 2          2               2               0               -               -               -
+

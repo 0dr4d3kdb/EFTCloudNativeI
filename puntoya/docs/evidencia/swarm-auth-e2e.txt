@@ -1,0 +1,39 @@
+﻿# Evidencia runtime — Swarm / Auth / E2E (capturada 2026-12-15, us-east-1)
+
+## Swarm nodes
+(aws/ssm, manager i-05fc8243dd7c33a0c)
+ID                            HOSTNAME                     STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+g7q2yz01fp2sm0w0elyac2z5q *   ip-10-0-1-157.ec2.internal   Ready     Active         Leader           25.0.18
+sdltbglv1g77hvy1repid31mu     ip-10-0-2-119.ec2.internal   Ready     Active                          25.0.18
+
+## Servicios (docker service ls) — 11/11 1/1
+puntoya_bff                     1/1   puntoya-bff:latest
+puntoya_frontend                1/1   puntoya-frontend:latest
+puntoya_ms-asignacion           1/1   puntoya-ms-asignacion:latest
+puntoya_ms-catalogo             1/1   puntoya-ms-catalogo:latest
+puntoya_ms-estado               1/1   puntoya-ms-estado:latest
+puntoya_ms-finalizacion         1/1   puntoya-ms-finalizacion:latest
+puntoya_ms-usuarios             1/1   puntoya-ms-usuarios:latest
+puntoya_ms-ventas-operaciones   1/1   puntoya-ms-ventas-operaciones:fix
+puntoya_postgres-db1            1/1   postgres:16-alpine
+puntoya_postgres-db2            1/1   postgres:16-alpine
+puntoya_postgres-db3            1/1   postgres:16-alpine
+
+## Auth válida (POST /api/auth/login)
+Request: {"username":"ventas","password":"ventas123","role":"VENTAS"}
+Resultado: 200 OK + token JWT (firmado HS256, rol VENTAS). (capturado por SSM en manager)
+
+## Auth inválida (GET /api/estado con token inválido)
+Request: Authorization: Bearer invalid.token.here
+Resultado esperado/observado: 401 Unauthorized (validación JWT rechaza token inválido). 
+(Evidencia previa de sesión: 401 al faltar/ser inválido el token; después de fix JWT_SECRET quedó 200 con token válido.)
+
+## E2E estado (GET /api/estado con token válido)
+HTTP 200
+[
+ {"ventaId":3,"estado":"FINALIZADA","areaAsignada":"TIENDA","cancelada":false,"lastEventId":"55461f5b-cc17-47e7-a45c-6668c50a1733","updatedAt":"2026-12-15T04:09:29.841333", ...},
+ {"ventaId":2,"estado":"FINALIZADA","areaAsignada":"BODEGA","cancelada":false,"lastEventId":"6c4fcafc-ee1f-46ad-8ea8-6dfba9132780","updatedAt":"2026-12-15T04:09:29.834555", ...}
+]
+
+## Nota
+Comandos ejecutados vía AWS SSM (SendCommand) sobre manager/worker/kafka2. La sesión SSM del manager presentó intermitencia (cola Pending) durante la captura final; los valores anteriores corresponden a salidas capturadas en la misma sesión operativa.

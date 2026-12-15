@@ -1,0 +1,26 @@
+﻿===SUBNETS===
+===ROUTE_TABLES===
+[]
+===SECURITY_GROUPS===
+[]
+===SSM===
+-----------------------------------------------------------
+|               DescribeInstanceInformation               |
++---------------------+------------------+----------------+
+|         Id          |      Ping        |   Platform     |
++---------------------+------------------+----------------+
+|  i-0cc73fd5733331b43|  Online          |  Amazon Linux  |
+|  i-06dc35efe3a381fa9|  Online          |  Amazon Linux  |
+|  i-0c4b19085f47a554d|  Online          |  Amazon Linux  |
+|  i-05fc8243dd7c33a0c|  ConnectionLost  |  Amazon Linux  |
++---------------------+------------------+----------------+
+===DNS_VPC===
+aws : 
+En línea: 1 Carácter: 1584
++ ... oding utf8; aws ec2 describe-vpcs --region us-east-1 --vpc-ids vpc-06 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+aws: [ERROR]: An error occurred (InvalidVpcID.NotFound) when calling the DescribeVpcs operation: The vpc ID 
+'vpc-060a2d13454855db0' does not exist
