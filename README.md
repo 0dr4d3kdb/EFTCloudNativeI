@@ -19,8 +19,8 @@ Estado: demo funcional E2E verificada (modo lab/costo).
 
 ## Documentación clave
 - Arquitectura: `puntoya/docs/arquitectura.md`
-- ADR separación validador/negocio: `docs/adr-001-separacion-ms-validador-negocio.md`
-- Contrato de eventos + estados/transición: `docs/contrato-eventos.md`
+- ADR separación validador/negocio: `puntoya/docs/adr-001-separacion-ms-validador-negocio.md`
+- Contrato de eventos + estados/transición: `puntoya/docs/contrato-eventos.md`
 - Matriz de pruebas/evidencias: `puntoya/docs/matriz-pruebas.md`
 - Evidencias: `puntoya/docs/evidencia/`
 
@@ -104,4 +104,6 @@ Topics: `ventas.creadas`, `ventas.asignadas`, `ventas.finalizadas`, `ventas.canc
 
 ## Evidencia de evaluación
 Ver `puntoya/docs/matriz-pruebas.md` y `puntoya/docs/evidencia/` (auth válida/inválida, flujo compra, lag/ISR, escala/recuperación, capturas de red/SSM).
+
+
 

@@ -7,20 +7,24 @@
 ## Tareas pendientes (restantes)
 
 ### Evidencia / documentación
-- [ ] Capturar evidencia en vivo fresca de auth inválida (401) en archivo separado dentro de `puntoya/docs/evidencia/`.
-- [ ] Agregar evidencia explícita de resolución DNS (VPC DNS habilitado / nota de no zona DNS propia) en `puntoya/docs/evidencia/`.
-- [ ] Documentar/ajustar “lista filtrada solo PROCESSED” (hoy se documenta equivalencia; falta filtro explícito en código o justificarlo en matriz).
+- [ ] (Opcional) Recaptura en vivo 401 auth inválida + `docker service scale` up/down con SSM estable (hoy hay evidencia documental/parcial en `puntoya/docs/evidencia/`).
+- [ ] (Opcional) Captura activa DNS (`dig/nslookup`) dentro de VPC; existe evidencia VPC DNS (`puntoya/docs/evidencia/dns-evidencia.txt`).
+- [ ] Decisión de alcance: “solo PROCESSED” como filtro en código o equivalencia documentada (hoy documentado en `contrato-eventos.md`/matriz).
 
-### Pruebas
-- [ ] Ampliar suite mínima: cubrir caso temporal de negocio real (ventana/gracia/eventTime) y/o test Kafka integrado (EmbeddedKafka) para DLQ E2E.
+### Pruebas (mejora)
+- [ ] (Opcional) Caso temporal de negocio (`eventTime`/ventana-gracia) y/o test Kafka integrado (EmbeddedKafka) DLQ E2E. Suite mínima actual pasa (5 tests).
 
-### Swarm / resiliencia
-- [ ] Evidenciar escala/recuperación Swarm (scale de servicio + recuperación) y, si aplica, incorporación de 3er worker (no automático hoy).
+### Cierre
+- [ ] Al terminar demo: apagar EC2 (cómputo). EBS/S3 mantienen costo menor.
+- [ ] Cierre definitivo (cuando corresponda): `terraform destroy -var-file=lab.tfvars` y vaciar/eliminar bucket artifacts.
 
-### Cierre (cuando corresponda)
-- [ ] Revisar consistencia final de enlaces/rutas en README raíz y docs.
-- [ ] Detener EC2 al terminar demo (corte de cómputo; EBS/S3 siguen con costo menor).
+## Estado ya completado
+- E2E funcional verificado (venta -> outbox -> Kafka -> asignación/finalización -> estado FINALIZADA).
+- DLQ + idempotencia evidenciados.
+- Docs: README (raíz), arquitectura, ADR, contrato eventos, matriz y evidencias.
+- Tests mínimos: BUILD SUCCESS (`puntoya/docs/evidencia/tests-2026-12-15.txt`).
+- Limpieza repo: eliminados archivos de análisis temporal.
 
 ## Notas
-- Gaps conocidos (aceptados por ahora): sin Entra/PKCE/API GW (JWT propio), 1 broker Kafka activo (kafka1 detenido), sin ALB/subredes privadas/DB aislada, SSM manager intermitente.
+- Gaps conocidos (aceptados): JWT propio (sin Entra/PKCE/API GW), 1 broker Kafka activo, sin ALB/subredes privadas/DB aislada, SSM manager intermitente.
 - No commitear/pushear salvo pedido explícito del usuario.

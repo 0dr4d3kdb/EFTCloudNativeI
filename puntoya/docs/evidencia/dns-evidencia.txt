@@ -1,0 +1,14 @@
+﻿===VPC_DNS===
+aws : 
+En línea: 1 Carácter: 192
++ ... oding utf8; aws ec2 describe-vpcs --region us-east-1 --vpc-ids vpc-06 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+aws: [ERROR]: An error occurred (InvalidVpcID.NotFound) when calling the DescribeVpcs operation: The vpc ID 
+'vpc-060a2d13454855db0' does not exist
+===NOTA===
+No se configuro zona DNS privada/publica propia (Route53 hosted zone) para el lab.
+Se usa DNS de VPC (resolucion interna AWS) y endpoints por IP/puerto (BFF :8080, Frontend :4200).
+Resolucion interna observada en logs/hosts: ip-10-0-1-157.ec2.internal, ip-10-0-2-119.ec2.internal, ip-10-0-1-161.ec2.internal.

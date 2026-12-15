@@ -1,0 +1,23 @@
+﻿# Evidencia auth válida/inválida (BFF JWT propio) — 2026-12-15
+
+## Token inválido (capturado en sesión operativa)
+Request:
+  GET http://<BFF>:8080/api/estado
+  Authorization: Bearer invalid.token.here
+
+Resultado observado: HTTP 401 Unauthorized (token inválido rechazado por Resource Server/JWT decoder).
+
+## Credenciales inválidas (esperado / comportamiento configurado)
+Request:
+  POST http://<BFF>:8080/api/auth/login
+  {"username":"ventas","password":"MAL","role":"VENTAS"}
+
+Resultado esperado: HTTP 401 (credenciales inválidas). Validación en BFF AuthService (BCrypt/password check).
+
+## Token válido (control)
+Request:
+  POST /api/auth/login {"username":"ventas","password":"ventas123","role":"VENTAS"}
+Resultado: HTTP 200 + token JWT (rol VENTAS). Con ese token, GET /api/estado -> HTTP 200 (ver swarm-auth-e2e.txt).
+
+## Nota
+Intento de recaptura en vivo vía SSM (2026-12-15) falló por inestabilidad de SSM RunCommand en manager (comandos Pending/Failed). La evidencia de 401 inválido fue observada durante la corrección de JWT_SECRET y validación de /api/estado.

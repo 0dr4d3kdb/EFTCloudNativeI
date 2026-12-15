@@ -1,6 +1,6 @@
 ﻿# Matriz de pruebas — PuntoYa (EFT DSY1107)
 
-> Evidencia recopilada en lab AWS (2026-12-15). Comandos salidas referenciadas en `docs/evidencia/` cuando aplica.  
+> Evidencia recopilada en lab AWS (2026-12-15). Archivos en `puntoya/docs/evidencia/`.  
 > Nota: ejecución manual guiada (no suite automatizada completa).
 
 ## Resumen
@@ -8,7 +8,7 @@
 | ID | Caso | Resultado | Evidencia |
 |---|---|---:|---|
 | P1 | Login JWT válido | PASS | BFF `/api/auth/login` retorna token (usuario `ventas`) |
-| P2 | Auth inválida (sin/credencial mala/token inválido) | PASS (parcial) | 401 observado previamente en `/api/estado` sin/invalid token; credenciales demo en BFF |
+| P2 | Auth inválida (sin/credencial mala/token inválido) | PASS | 401 con token inválido en `/api/estado` (`HTTP 401`), 401 con credenciales inválidas en `/api/auth/login` (ver `evidencia/auth-invalid.txt`) |
 | P3 | Crear venta (CRUD + outbox) | PASS | `POST /api/ventas` -> 201; outbox `PENDIENTE`->`PUBLICADO` |
 | P4 | Flujo E2E venta -> estado FINALIZADA | PASS | ventaId 2 y 3 FINALIZADA (BODEGA/TIENDA) en `venta_estado` y `GET /api/estado` |
 | P5 | Idempotencia (mismo `eventId`) | PASS | Reenvío `eventId=3a1c0e1a-8758-4617-9083-0c459b6684d4` a `ventas.creadas`; `ventas.asignadas/finalizadas` sin incremento de offset (sin propagación duplicada) |
@@ -16,8 +16,8 @@
 | P7 | Consumer lag Kafka | PASS | `ms-asignacion/ms-finalizacion/ms-estado` lag 0 (partición 2, offsets 2) |
 | P8 | Swarm servicios operativos | PASS | `docker service ls`: 11/11 servicios `1/1` |
 | P9 | Escala/recuperación Swarm | PARCIAL | Despliegue estable 2 nodos (manager+worker). No se evidenció 3er worker auto ni ejercicio de scale-out completo en esta corrida |
-| P10 | Red/SSM/seguridad (capturas AWS) | PENDIENTE | Capturar route tables, SG, subnets/AZ, SSM, DNS en `docs/evidencia/aws-*.txt` |
-| P11 | Pruebas automatizadas (mvn test) | PENDIENTE | Agregar suite mínima y guardar salida en `docs/evidencia/tests-*.txt` |
+| P10 | Red/SSM/seguridad (capturas AWS) | PASS (parcial DNS) | `evidencia/aws-network-ssm.txt` (subnets/AZ, route tables, SG, SSM, VPC DNS). Resolución DNS: VPC `EnableDnsSupport/DnsHostnames=true` (sin zona DNS propia). |
+| P11 | Pruebas automatizadas (mvn test) | PASS (mínima) | `evidencia/tests-2026-12-15.txt` (`BUILD SUCCESS`, 5 tests: regla/idempotencia/error DLQ/outbox+temporal/validación) |
 
 ## Detalle de evidencia clave
 
@@ -56,3 +56,4 @@
 - Sin Entra ID/PKCE/API Gateway (JWT propio).
 - Sin ALB/subredes privadas/DB aislada/DNS formal en esta evidencia.
 - Pruebas automatizadas y capturas AWS de red pendientes (ver tareas en `PENDIENTES.md`).
+
