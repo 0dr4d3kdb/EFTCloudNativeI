@@ -1,4 +1,4 @@
-﻿# Evidencia runtime — Swarm / Auth / E2E (capturada 2026-12-15, us-east-1)
+# Evidencia runtime — Swarm / Auth / E2E (capturada 2026-12-15, us-east-1)
 
 ## Swarm nodes
 (aws/ssm, manager i-05fc8243dd7c33a0c)

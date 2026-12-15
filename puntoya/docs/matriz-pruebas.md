@@ -1,4 +1,4 @@
-﻿# Matriz de pruebas — PuntoYa (EFT DSY1107)
+# Matriz de pruebas — PuntoYa (EFT DSY1107)
 
 > Evidencia recopilada en lab AWS (2026-12-15). Archivos en `puntoya/docs/evidencia/`.  
 > Nota: ejecución manual guiada (no suite automatizada completa).

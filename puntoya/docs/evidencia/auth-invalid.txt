@@ -1,4 +1,4 @@
-﻿# Evidencia auth válida/inválida (BFF JWT propio) — 2026-12-15 (captura en vivo)
+# Evidencia auth válida/inválida (BFF JWT propio) — 2026-12-15 (captura en vivo)
 
 ## Token inválido
 Request:

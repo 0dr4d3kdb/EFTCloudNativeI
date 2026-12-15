@@ -1,4 +1,4 @@
-﻿===VPC_DNS===
+===VPC_DNS===
 aws : 
 En línea: 1 Carácter: 192
 + ... oding utf8; aws ec2 describe-vpcs --region us-east-1 --vpc-ids vpc-06 ...

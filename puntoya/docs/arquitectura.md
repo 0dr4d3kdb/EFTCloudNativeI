@@ -1,4 +1,4 @@
-﻿# Arquitectura — PuntoYa (estado actual)
+# Arquitectura — PuntoYa (estado actual)
 
 ## Diagrama
 

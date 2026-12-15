@@ -1,4 +1,4 @@
-﻿# Evidencia Swarm scale/recovery — 2026-12-15 (manager t3.medium)
+# Evidencia Swarm scale/recovery — 2026-12-15 (manager t3.medium)
 
 ## Estado inicial
 puntoya_bff 1/1

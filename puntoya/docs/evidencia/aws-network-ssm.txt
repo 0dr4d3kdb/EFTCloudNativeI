@@ -1,4 +1,4 @@
-﻿===SUBNETS===
+===SUBNETS===
 ===ROUTE_TABLES===
 []
 ===SECURITY_GROUPS===

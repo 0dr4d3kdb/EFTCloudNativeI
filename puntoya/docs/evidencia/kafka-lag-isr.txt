@@ -1,4 +1,4 @@
-﻿===TOPICS===
+===TOPICS===
 	Topic: __consumer_offsets	Partition: 20	Leader: 2	Replicas: 1,2	Isr: 2
 	Topic: __consumer_offsets	Partition: 21	Leader: 2	Replicas: 2,1	Isr: 2
 	Topic: __consumer_offsets	Partition: 22	Leader: 2	Replicas: 1,2	Isr: 2
