@@ -1,26 +1,26 @@
-# PuntoYa (EFT DSY1107) — entrega reproducible
+# PuntoYa (EFT DSY1107) Ã¢â‚¬â€ entrega reproducible
 
 Sistema de ventas con arquitectura de microservicios, Kafka y despliegue en Docker Swarm (AWS EC2).  
 Estado: demo funcional E2E verificada (modo lab/costo).
 
 ## Componentes
 - `puntoya/frontend/react-app`: SPA React/Vite (login + compra + consulta estado).
-- `puntoya/services/bff`: BFF Spring Boot (JWT propio, proxy/orquestación, sin lógica de dominio de negocio).
+- `puntoya/services/bff`: BFF Spring Boot (JWT propio, proxy/orquestaciÃƒÂ³n, sin lÃƒÂ³gica de dominio de negocio).
 - `puntoya/services/ms-usuarios`: usuarios/roles (base).
-- `puntoya/services/ms-catalogo`: catálogo/productos.
+- `puntoya/services/ms-catalogo`: catÃƒÂ¡logo/productos.
 - `puntoya/services/ms-ventas-operaciones`: **validador/ingesta** (valida, persiste venta, Outbox, publica `VENTA_CREADA`).
-- `puntoya/services/ms-asignacion`: negocio (asigna área, publica `VENTA_ASIGNADA`).
+- `puntoya/services/ms-asignacion`: negocio (asigna ÃƒÂ¡rea, publica `VENTA_ASIGNADA`).
 - `puntoya/services/ms-finalizacion`: negocio (finaliza/cancela, publica `VENTA_FINALIZADA/CANCELADA`).
-- `puntoya/services/ms-estado`: proyección de lectura (`venta_estado`) para consulta.
+- `puntoya/services/ms-estado`: proyecciÃƒÂ³n de lectura (`venta_estado`) para consulta.
 - `puntoya/services/common`: DTOs compartidos.
 - `puntoya/infra/terraform`: IaC AWS (VPC/subnets/SG/EC2; modo lab con RDS/APIGW desactivados por costo).
-- `puntoya/kafka/scripts`: creación de topics / demo.
+- `puntoya/kafka/scripts`: creaciÃƒÂ³n de topics / demo.
 - `puntoya/stack.yml`: despliegue Swarm.
 
-## Documentación clave
+## DocumentaciÃƒÂ³n clave
 - Arquitectura: `puntoya/docs/arquitectura.md`
-- ADR separación validador/negocio: `puntoya/docs/adr-001-separacion-ms-validador-negocio.md`
-- Contrato de eventos + estados/transición: `puntoya/docs/contrato-eventos.md`
+- ADR separaciÃƒÂ³n validador/negocio: `puntoya/docs/adr-001-separacion-ms-validador-negocio.md`
+- Contrato de eventos + estados/transiciÃƒÂ³n: `puntoya/docs/contrato-eventos.md`
 - Matriz de pruebas/evidencias: `puntoya/docs/matriz-pruebas.md`
 - Evidencias: `puntoya/docs/evidencia/`
 
@@ -42,7 +42,7 @@ npm ci
 npm run build
 ```
 
-## 2) Ejecución local (docker-compose)
+## 2) EjecuciÃƒÂ³n local (docker-compose)
 ```bash
 cd puntoya
 # configurar variables (NO usar secretos reales en repositorio)
@@ -51,7 +51,7 @@ cp .env.example .env
 
 docker compose -f docker-compose.yml up -d --build
 ```
-BFF: `http://localhost:8080` · Frontend: `http://localhost:4200`.
+BFF: `http://localhost:8080` Ã‚Â· Frontend: `http://localhost:4200`.
 
 ## 3) Despliegue AWS (Swarm, modo lab/costo)
 > Requiere infraestructura creada por Terraform (`puntoya/infra/terraform`, ver su README) y acceso por AWS SSM.
@@ -93,17 +93,17 @@ Topics: `ventas.creadas`, `ventas.asignadas`, `ventas.finalizadas`, `ventas.canc
 ## Seguridad / secretos
 - **No se incluyen secretos reales** en el repositorio.
 - Usar variables de entorno (`POSTGRES_PASSWORD`, `JWT_SECRET`). Los valores `ChangeMe...` presentes en ejemplos/defaults son **solo placeholders de laboratorio** y deben reemplazarse.
-- `.env`, estados Terraform y artefactos sensibles están ignorados por `.gitignore`.
-- Acceso administrativo por **AWS SSM** (sin SSH público).
+- `.env`, estados Terraform y artefactos sensibles estÃƒÂ¡n ignorados por `.gitignore`.
+- Acceso administrativo por **AWS SSM** (sin SSH pÃƒÂºblico).
 
 ## Gaps conocidos (modo lab/costo)
-- Autenticación JWT propio (sin Entra ID / PKCE / API Gateway authorizer).
-- Sin ALB; BFF expuesto por puerto del manager. Red en subred pública + SG (sin aislamiento privado completo).
+- AutenticaciÃƒÂ³n JWT propio (sin Entra ID / PKCE / API Gateway authorizer).
+- ALB publico (Terraform) -> frontend (:80) y Grafana (:3000). BFF detras de frontend/nginx. Red en subred publica + SG (sin aislamiento privado completo).
 - Kafka operando con 1 broker activo (`kafka2`) por incidencia de conectividad; `min.insync.replicas=1` en lab.
 - Observabilidad: Prometheus + Grafana (Spring Actuator /actuator/prometheus, 6/7 targets UP). Loki/Alloy pendiente (alternativa equivalente). Tests mu00ednimos JUnit (5).
 
-## Evidencia de evaluación
-Ver `puntoya/docs/matriz-pruebas.md` y `puntoya/docs/evidencia/` (auth válida/inválida, flujo compra, lag/ISR, escala/recuperación, capturas de red/SSM).
+## Evidencia de evaluaciÃƒÂ³n
+Ver `puntoya/docs/matriz-pruebas.md` y `puntoya/docs/evidencia/` (auth vÃƒÂ¡lida/invÃƒÂ¡lida, flujo compra, lag/ISR, escala/recuperaciÃƒÂ³n, capturas de red/SSM).
 
 
 
