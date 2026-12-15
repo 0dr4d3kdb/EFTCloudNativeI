@@ -24,7 +24,7 @@ public class VentaRepository {
         jdbc.update(con -> {
             PreparedStatement ps = con.prepareStatement(
                     "INSERT INTO ventas(producto_id, tienda_id, cantidad, monto, estado, cancelada, created_at) VALUES (?,?,?,?,?,?,?)",
-                    Statement.RETURN_GENERATED_KEYS);
+                    new String[]{"id"});
             ps.setLong(1, v.getProductoId());
             ps.setLong(2, v.getTiendaId());
             ps.setInt(3, v.getCantidad());
