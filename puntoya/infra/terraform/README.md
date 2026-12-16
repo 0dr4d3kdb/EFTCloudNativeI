@@ -3,9 +3,9 @@
 ## Confirmación importante
 - Este Terraform **no crea IAM roles**; usa un instance profile existente con `AmazonSSMManagedInstanceCore`:
   - `use_existing_instance_profile = true`
-  - `instance_profile_name` en `lab.tfvars`. En la sesion actual **no existe `LabInstanceProfile`**; se usa el perfil
-    `...-SsmRoleInstanceProfile-...` (rol `AmazonSSMRoleForInstancesQuickSetup`). Para listarlos:
-    `aws iam list-instance-profiles --query "InstanceProfiles[].InstanceProfileName"`
+  - `instance_profile_name = ""` en `lab.tfvars`: Terraform detecta automaticamente el perfil del rol
+    `instance_profile_role_name` (`AmazonSSMRoleForInstancesQuickSetup`). En AWS Academy el nombre del perfil
+    (`...-SsmRoleInstanceProfile-XXXX`) cambia en cada reinicio del lab; el del rol no. No existe `LabInstanceProfile`.
 - Credenciales AWS lab configuradas y validadas con `aws sts get-caller-identity`.
 - Acceso a EC2 por **AWS SSM Session Manager** (no SSH).
 
@@ -14,7 +14,7 @@ Crea solo lo necesario y destruye todo al final:
 - VPC + IGW + 2 subnets públicas (2 AZ) **sin NAT**
 - 4 EC2: `kafka-1`, `kafka-2`, `swarm-manager-1`, `swarm-worker-1`
 - Security Groups estrictos (sin inbound público; Kafka/ZK/Swarm solo SG-a-SG)
-- ALB publico (`enable_alb=true`): frontend `:80` y Grafana `:3000`. Sin RDS, sin NAT
+- ALB publico (`enable_alb=true`): frontend `:80` y `:8080`, Grafana `:3000`, Kafka UI `:8081`. Sin RDS, sin NAT
 - IPs privadas fijas (`kafka1_private_ip=10.0.1.161`, `kafka2_private_ip=10.0.2.5`, manager `10.0.1.242`,
   worker `10.0.2.119`) porque `kafka-aws/*.yml`, `stack.yml` y `application.yml` usan esas direcciones.
 

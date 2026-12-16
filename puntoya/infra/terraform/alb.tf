@@ -20,6 +20,15 @@ resource "aws_security_group" "alb" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # Frontend tambien en :8080: los navegadores fuerzan HTTPS en URLs sin puerto (y el ALB no tiene certificado)
+  ingress {
+    description = "HTTP frontend alt port"
+    from_port   = 8080
+    to_port     = 8080
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   ingress {
     description = "Kafka UI"
     from_port   = 8081
@@ -156,5 +165,16 @@ resource "aws_lb_listener" "kafka_ui" {
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.kafka_ui[0].arn
+  }
+}
+
+resource "aws_lb_listener" "frontend_alt" {
+  count             = var.enable_alb ? 1 : 0
+  load_balancer_arn = aws_lb.main[0].arn
+  port              = 8080
+  protocol          = "HTTP"
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.frontend[0].arn
   }
 }

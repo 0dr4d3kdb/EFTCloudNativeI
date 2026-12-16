@@ -40,9 +40,16 @@ variable "use_existing_instance_profile" {
   default = true
 }
 
+# Si queda vacio, se busca automaticamente el instance profile asociado a instance_profile_role_name.
+# En AWS Academy el nombre del perfil SSM cambia en cada reinicio del lab; el nombre del rol no.
 variable "instance_profile_name" {
   type    = string
-  default = "LabInstanceProfile"
+  default = ""
+}
+
+variable "instance_profile_role_name" {
+  type    = string
+  default = "AmazonSSMRoleForInstancesQuickSetup"
 }
 
 variable "instance_type_kafka" {

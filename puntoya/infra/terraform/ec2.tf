@@ -11,8 +11,14 @@ data "aws_ami" "al2023" {
   }
 }
 
+data "aws_iam_instance_profiles" "ssm" {
+  count     = var.use_existing_instance_profile && var.instance_profile_name == "" ? 1 : 0
+  role_name = var.instance_profile_role_name
+}
+
 locals {
   common_user_data = file("${path.module}/user_data/common.sh")
+  instance_profile = var.instance_profile_name != "" ? var.instance_profile_name : try(tolist(data.aws_iam_instance_profiles.ssm[0].names)[0], null)
 }
 
 resource "aws_instance" "kafka1" {
@@ -22,7 +28,7 @@ resource "aws_instance" "kafka1" {
   vpc_security_group_ids      = [aws_security_group.kafka.id]
   private_ip                  = var.kafka1_private_ip
   associate_public_ip_address = true
-  iam_instance_profile        = var.use_existing_instance_profile ? var.instance_profile_name : null
+  iam_instance_profile        = var.use_existing_instance_profile ? local.instance_profile : null
   key_name                    = var.key_name != "" ? var.key_name : null
   user_data                   = local.common_user_data
 
@@ -42,7 +48,7 @@ resource "aws_instance" "kafka2" {
   vpc_security_group_ids      = [aws_security_group.kafka.id]
   private_ip                  = var.kafka2_private_ip
   associate_public_ip_address = true
-  iam_instance_profile        = var.use_existing_instance_profile ? var.instance_profile_name : null
+  iam_instance_profile        = var.use_existing_instance_profile ? local.instance_profile : null
   key_name                    = var.key_name != "" ? var.key_name : null
   user_data                   = local.common_user_data
 
@@ -62,7 +68,7 @@ resource "aws_instance" "swarm_manager" {
   vpc_security_group_ids      = [aws_security_group.swarm.id]
   private_ip                  = var.manager_private_ip
   associate_public_ip_address = true
-  iam_instance_profile        = var.use_existing_instance_profile ? var.instance_profile_name : null
+  iam_instance_profile        = var.use_existing_instance_profile ? local.instance_profile : null
   key_name                    = var.key_name != "" ? var.key_name : null
   user_data                   = local.common_user_data
 
@@ -82,7 +88,7 @@ resource "aws_instance" "swarm_worker" {
   vpc_security_group_ids      = [aws_security_group.swarm.id]
   private_ip                  = var.worker_private_ip
   associate_public_ip_address = true
-  iam_instance_profile        = var.use_existing_instance_profile ? var.instance_profile_name : null
+  iam_instance_profile        = var.use_existing_instance_profile ? local.instance_profile : null
   key_name                    = var.key_name != "" ? var.key_name : null
   user_data                   = local.common_user_data
 

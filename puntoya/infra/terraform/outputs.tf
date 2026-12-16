@@ -43,3 +43,8 @@ output "kafka_ui_url" {
   value       = try("http://${aws_lb.main[0].dns_name}:8081", null)
   description = "Kafka UI via ALB"
 }
+
+output "frontend_url_alt" {
+  value       = try("http://${aws_lb.main[0].dns_name}:8080", null)
+  description = "Frontend via ALB en :8080 (evita el upgrade automatico a HTTPS del navegador)"
+}

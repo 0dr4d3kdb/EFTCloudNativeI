@@ -10,8 +10,10 @@ enable_rds              = false
 
 # AWS Academy lab role already exists
 use_existing_instance_profile = true
-# Nueva sesion AWS Academy: no existe LabInstanceProfile; se usa el perfil SSM QuickSetup
-instance_profile_name         = "c227534a5738752l19162320t1w197443182783-SsmRoleInstanceProfile-M8w2IhSiMfac"
+# Vacio = se detecta automaticamente el perfil del rol AmazonSSMRoleForInstancesQuickSetup
+# (su nombre cambia en cada reinicio del lab AWS Academy)
+instance_profile_name         = ""
+instance_profile_role_name    = "AmazonSSMRoleForInstancesQuickSetup"
 
 instance_type_kafka = "t3.small"
 instance_type_swarm = "t3.small"

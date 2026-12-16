@@ -54,7 +54,8 @@ docker compose -f docker-compose.yml up -d --build
 BFF: `http://localhost:8080` · Frontend: `http://localhost:4200`.
 
 ## 3) Despliegue AWS (Swarm, modo lab/costo)
-URLs vía ALB: frontend `http://<ALB_DNS>/`, Grafana `http://<ALB_DNS>:3000`, Kafka UI `http://<ALB_DNS>:8081`.
+URLs vía ALB: frontend `http://<ALB_DNS>:8080` (o `http://<ALB_DNS>/`), Grafana `http://<ALB_DNS>:3000`, Kafka UI `http://<ALB_DNS>:8081`.
+El frontend también está en `:8080` porque los navegadores convierten a HTTPS las URLs sin puerto y el ALB no tiene certificado.
 
 > Requiere infraestructura creada por Terraform (`puntoya/infra/terraform`, ver su README) y acceso por AWS SSM.
 
